@@ -47,9 +47,10 @@ MAKE_OPTS=(
 
 # bpftool and sign-file run in the test VM, whose rootfs need not ship the
 # libcrypto soname of the build host. Link libcrypto statically, even into the
-# otherwise dynamic ASAN build.
+# otherwise dynamic ASAN build. The static archive does not pull in its own
+# dependencies: Debian builds it with zlib and zstd support, so name both.
 SELF_OPTS=(-C "${KERNEL_ROOT}/tools/testing/selftests/bpf"
-	   CRYPTO_LIBS=-l:libcrypto.a)
+	   "CRYPTO_LIBS=-l:libcrypto.a -lz -lzstd")
 
 if [[ -n "${SELFTESTS_BPF_ASAN:-}" ]]; then
 	SELF_OPTS+=(ASAN=1)
