@@ -45,7 +45,11 @@ MAKE_OPTS=(
 	VMLINUX_H=${VMLINUX_H}
 )
 
-SELF_OPTS=(-C "${KERNEL_ROOT}/tools/testing/selftests/bpf")
+# bpftool and sign-file run in the test VM, whose rootfs need not ship the
+# libcrypto soname of the build host. Link libcrypto statically, even into the
+# otherwise dynamic ASAN build.
+SELF_OPTS=(-C "${KERNEL_ROOT}/tools/testing/selftests/bpf"
+	   CRYPTO_LIBS=-l:libcrypto.a)
 
 if [[ -n "${SELFTESTS_BPF_ASAN:-}" ]]; then
 	SELF_OPTS+=(ASAN=1)
