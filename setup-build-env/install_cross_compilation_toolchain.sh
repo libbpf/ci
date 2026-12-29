@@ -70,11 +70,22 @@ sudo apt-get install -y --no-install-recommends    \
 # dynamically, but CI passes EXTRA_LDFLAGS=-static and the cross bpftool is
 # linked statically.
 SYSROOT="/usr/${TARGET_ARCH}-linux-gnu"
+
+# The OpenSSL runtime package is named after the soname (libssl3t64, libssl4),
+# so take it from the libssl-dev that is about to be downloaded. The Depends
+# field is read raw: it never carries an architecture qualifier.
+LIBSSL_RUNTIME="$(apt-cache show --no-all-versions "libssl-dev:${DEB_ARCH}" \
+     | sed -n 's/^Depends:.*\(libssl[0-9][a-z0-9.+-]*\).*/\1/p' | head -n 1 || true)"
+if [ -z "${LIBSSL_RUNTIME}" ]; then
+     echo "ERROR: cannot find the OpenSSL runtime package in libssl-dev:${DEB_ARCH} Depends"
+     exit 1
+fi
+
 TARGET_LIBS=(
      "libelf1t64:${DEB_ARCH}"  "libelf-dev:${DEB_ARCH}"
      "zlib1g:${DEB_ARCH}"      "zlib1g-dev:${DEB_ARCH}"
      "libzstd1:${DEB_ARCH}"    "libzstd-dev:${DEB_ARCH}"
-     "libssl3t64:${DEB_ARCH}"  "libssl-dev:${DEB_ARCH}"
+     "${LIBSSL_RUNTIME}:${DEB_ARCH}"  "libssl-dev:${DEB_ARCH}"
 )
 
 STAGE="$(mktemp -d)"
