@@ -14,6 +14,13 @@ export TARGET_ARCH=${TARGET_ARCH:-$(uname -m)}
 # use this variable to set up alternative apt repositories
 export UBUNTU_CODENAME_OVERRIDE=plucky # Ubuntu 25.04 with GCC 15.0.1
 
+# The Debian builder images are pinned by digest, but apt-get install upgrades
+# the packages it names, and their dependencies, to the live archive. Keep the
+# versions the image ships, glibc included: the test VM runs older userspace.
+if grep -qx 'ID=debian' /etc/os-release; then
+     echo 'APT::Get::Upgrade "false";' | sudo tee /etc/apt/apt.conf.d/99no-upgrade
+fi
+
 ${GITHUB_ACTION_PATH}/install_packages.sh
 ${GITHUB_ACTION_PATH}/install_clang.sh
 ${GITHUB_ACTION_PATH}/build_pahole.sh
